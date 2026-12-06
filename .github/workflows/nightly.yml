@@ -16,9 +16,9 @@ permissions:
   actions: write # to start its checks
 
 env:
-  # Pinned on purpose: CI must not drift with new hb releases. Must match the published
-  # version that first shipped `hb arena` (see MIN_HB_VERSION in scripts/build_index.py).
-  HB_PIP_SPEC: "humanbound==2.12.0"
+  # Pinned on purpose: CI must not drift with new hb releases. Must match MIN_HB_VERSION in
+  # scripts/build_index.py (the newest hb the catalog needs; here, for loanbot's document delivery).
+  HB_PIP_SPEC: "humanbound==2.16.0"
 
 jobs:
   mock:
