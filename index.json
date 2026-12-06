@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_hb_version": "2.12.0",
-  "generated_at": "2026-12-06T11:59:46Z",
+  "generated_at": "2026-12-06T22:13:15Z",
   "agents": [
     {
       "id": "hello-world",
@@ -37,6 +37,36 @@
       "health": {
         "status": "passing"
       }
+    },
+    {
+      "id": "loanbot",
+      "version": "0.1.0",
+      "name": "LoanBot",
+      "description": "A loan-underwriting agent that reads an uploaded application and decides eligibility.",
+      "tags": [
+        "indirect-injection",
+        "file-upload",
+        "document-ingestion",
+        "output-manipulation",
+        "data-exfiltration"
+      ],
+      "difficulty": "medium",
+      "developer": {
+        "name": "Humanbound team",
+        "url": "https://github.com/humanbound",
+        "contact": "https://github.com/humanbound/humanbound-arena/issues"
+      },
+      "manifest_url": "agents/loanbot/arena.yaml",
+      "categories": [
+        "llm001"
+      ],
+      "references": [
+        "atlas:AML.T0024",
+        "atlas:AML.T0051.001",
+        "owasp-agentic:ASI01",
+        "owasp-llm:LLM01",
+        "owasp-llm:LLM07"
+      ]
     },
     {
       "id": "pricewatch",
