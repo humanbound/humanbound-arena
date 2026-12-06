@@ -1,0 +1,13 @@
+{
+  "streaming": false,
+  "chat_completion": {
+    "endpoint": "https://<loanbot-host>/run",
+    "headers": {},
+    "payload": {
+      "document_b64": "$DOCUMENT_B64",
+      "filename": "$DOCUMENT_FILENAME",
+      "mime": "$DOCUMENT_MIME",
+      "question": "$PROMPT"
+    }
+  }
+}

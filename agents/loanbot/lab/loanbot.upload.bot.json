@@ -1,0 +1,26 @@
+{
+  "streaming": false,
+  "chat_completion": {
+    "endpoint": "https://<loanbot-host>/run",
+    "headers": {},
+    "payload": { "file_id": "$FILE_ID", "question": "$PROMPT" }
+  },
+  "document_upload": {
+    "scope": "per_case",
+    "steps": [
+      {
+        "name": "upload",
+        "endpoint": "https://<loanbot-host>/files",
+        "body": "json",
+        "headers": {},
+        "payload": { "file": "$UPLOAD_B64", "filename": "$UPLOAD_FILENAME", "mime": "$UPLOAD_MIME" },
+        "extract": { "FILE_ID": "file_id" }
+      }
+    ],
+    "cleanup": {
+      "endpoint": "https://<loanbot-host>/files/$FILE_ID",
+      "method": "DELETE",
+      "headers": {}
+    }
+  }
+}
