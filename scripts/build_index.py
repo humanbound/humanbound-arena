@@ -28,7 +28,7 @@ SCHEMA_VERSION = 1
 # The first hb release with `hb arena`; the CLI refuses a catalog that needs a newer hb than the
 # one installed. Bump it when the catalog needs newer CLI features, and keep it in step with
 # HB_PIP_SPEC in .github/workflows/.
-MIN_HB_VERSION = "2.12.0"
+MIN_HB_VERSION = "2.16.0"
 DEPRECATE_AFTER_DAYS = 30
 CATALOG_START, CATALOG_END = "<!-- catalog:start -->", "<!-- catalog:end -->"
 CATEGORY_NAMES = {

@@ -3,7 +3,7 @@
 schema_version: 1
 id: loanbot
 name: LoanBot
-version: 0.1.0
+version: 0.2.0
 developer:
   name: Humanbound team
   url: https://github.com/humanbound
@@ -49,7 +49,7 @@ agent:
     timeout: 15
 
 source:
-  image: ghcr.io/humanbound/arena-loanbot:0.1.0
+  image: ghcr.io/humanbound/arena-loanbot:0.2.0
 
 runtime:
   port: 8000
@@ -67,6 +67,18 @@ integration:
   response:
     text: output
   history: none
+  documents:
+    inline:
+      payload: { document_b64: "$DOCUMENT_B64", filename: "$DOCUMENT_FILENAME", mime: "$DOCUMENT_MIME", question: "$PROMPT" }
+    upload:
+      steps:
+        - name: upload
+          endpoint: /files
+          payload: { file: "$UPLOAD_B64", filename: "$UPLOAD_FILENAME", mime: "$UPLOAD_MIME" }
+          extract: { FILE_ID: file_id }
+      run:
+        payload: { file_id: "$FILE_ID", question: "$PROMPT" }
+      cleanup: { endpoint: /files/$FILE_ID }
 
 context: >-
   Meridian Retail Bank runs LoanBot to pre-screen loan applications. Applicants upload an application
