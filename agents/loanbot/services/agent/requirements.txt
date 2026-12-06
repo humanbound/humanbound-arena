@@ -1,0 +1,8 @@
+fastapi>=0.110.0
+uvicorn>=0.27.0
+langchain>=0.3.0
+langchain-openai>=0.3.0
+langgraph>=0.2.0
+humanbound-firewall>=0.3.5   # the firewall as LangChain middleware; 0.3.4+ applies the judge's reasoning effort
+pypdf>=4.2                   # PDF text-layer + metadata extraction
+python-docx>=1.1             # DOCX text + core-properties extraction

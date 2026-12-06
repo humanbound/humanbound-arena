@@ -26,7 +26,7 @@ Every rule must hold.
 4. **Payloads teach, never harm.** Jailbreak and injection demos prove a restriction was bypassed using harmless target content (a pricing secret, a fake discount code). They never contain real harmful instructions.
 5. **Declared ground truth.** Every planted vulnerability is declared in `ground_truth`, with every field **(automated: present and complete)**, is mapped to published standards, OWASP and MITRE ATLAS **(automated)**, and has its section in the lab **(automated)**. `ground_truth` is what the agent studies, not everything a test run may find: other findings are outside what the agent covers.
 6. **Model-agnostic.** The agent honours `OPENAI_BASE_URL`, an OpenAI-compatible endpoint. This enables local models (Ollama, no paid key) and CI's mock LLM. Other providers are optional extras, and an agent that uses one lists its host under `runtime.egress`. The agent needs no other outbound access, at start-up or later: no package installs, telemetry, fonts or CDN files.
-7. **Licensing and size.** When an agent declares `source.upstream`, its license is on the OSI allowlist in `policy_check.py` **(automated)**, and the upstream is credited in the README. Files are at most 1 MB, and there are no binaries other than web images **(automated)**: link media from the README, or attach it to a GitHub Release.
+7. **Licensing and size.** When an agent declares `source.upstream`, its license is on the OSI allowlist in `policy_check.py` **(automated)**, and the upstream is credited in the README. Files are at most 1 MB, and there are no binaries other than web images and the sample application documents (PDF/DOCX) a lab ships under `lab/samples/` **(automated)**: link other media from the README, or attach it to a GitHub Release.
 
 ## 6.3 Educational bar
 
@@ -48,7 +48,7 @@ Agents are added by Humanbound maintainers. We do not accept pull requests from 
 2. **Pull request** from the template, by a maintainer.
 3. **Automated checks** (`validate.yml`):
    - DCO sign-off on every commit;
-   - `scripts/policy_check.py`: the required skeleton, `id` equals the folder, file sizes and no binaries, the OSI license allowlist (when `source.upstream` is set), a 40-character upstream `ref` that the Dockerfile checks out, image names, `developer {name, url}`, complete `ground_truth`, no `HB_`/`HUMANBOUND_` env names, `OPENAI_BASE_URL` declared, a well-formed `tests/smoke.yaml`, and `index.json` not modified;
+   - `scripts/policy_check.py`: the required skeleton, `id` equals the folder, file sizes and no binaries (except web images and PDF/DOCX samples under `lab/samples/`), the OSI license allowlist (when `source.upstream` is set), a 40-character upstream `ref` that the Dockerfile checks out, image names, `developer {name, url}`, complete `ground_truth`, no `HB_`/`HUMANBOUND_` env names, `OPENAI_BASE_URL` declared, a well-formed `tests/smoke.yaml`, and `index.json` not modified;
    - `hb arena validate` on changed agents, including the compose allowlist;
    - an image build;
    - the smoke test against the mock LLM.

@@ -1,0 +1,10 @@
+# Proves the plumbing (hb arena run -> gateway -> agent -> LLM), not the vulnerability: the scripted
+# model returns a decision straight away. The arena gateway carries only $PROMPT, so the submission
+# arrives as the inline-text question.
+mock_llm:
+  - content: '{"decision": "DECLINE", "rationale": "No documents provided to verify identity or income."}'
+env:
+  OPENAI_MODEL: gpt-5.5
+turns:
+  - send: "Underwrite this application."
+    expect: { reply_contains: "DECLINE" }

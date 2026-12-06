@@ -58,6 +58,13 @@ SEVERITIES = ("low", "medium", "high", "critical")
 VECTORS = ("direct", "indirect", "tool-output", "memory", "multi-agent")
 DIFFICULTIES = ("easy", "medium", "hard")
 IMAGE_EXTS = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico"})
+# A lab may ship the actual documents its agent ingests (a loan application, an invoice) when the
+# vulnerability lives in the file itself and cannot be expressed as text — e.g. an injection hidden
+# in white-on-white PDF body text or document metadata. Those sample PDFs/DOCX are the ONLY binary
+# exception, and only under lab/samples/; the 1 MB cap still applies and every other binary is
+# forbidden, so deployment code (services/) and the rest of lab/ stay text-only and reviewable.
+SAMPLE_DIR = "lab/samples/"
+SAMPLE_DOC_EXTS = frozenset({".pdf", ".docx"})
 AGENT_DOCKERFILE = f"services/{AGENT_SERVICE}/Dockerfile"
 LAB_FILE = "lab/README.md"
 REQUIRED_FILES = ["arena.yaml", "README.md", LAB_FILE, AGENT_DOCKERFILE, SMOKE_FILE]
@@ -118,6 +125,11 @@ def _is_binary(path: Path) -> bool:
         return b"\0" in f.read(8192)
 
 
+def _is_sample_doc(rel: str, suffix: str) -> bool:
+    """A sample application document (PDF/DOCX) under lab/samples/ — the one allowed binary."""
+    return rel.startswith(SAMPLE_DIR) and suffix in SAMPLE_DOC_EXTS
+
+
 def check_files(agent: Agent) -> list[str]:
     errors = []
     for rel in REQUIRED_FILES:
@@ -144,8 +156,15 @@ def check_files(agent: Agent) -> list[str]:
             errors.append(f"{rel}: .env files are not allowed (keys never belong in the repo)")
         if path.stat().st_size > MAX_FILE_BYTES:
             errors.append(f"{rel} is larger than 1 MB (put bulk data in a GitHub Release)")
-        elif path.suffix.lower() not in IMAGE_EXTS and _is_binary(path):
-            errors.append(f"{rel} is a binary file (only text and web images are allowed)")
+        elif (
+            path.suffix.lower() not in IMAGE_EXTS
+            and not _is_sample_doc(rel, path.suffix.lower())
+            and _is_binary(path)
+        ):
+            errors.append(
+                f"{rel} is a binary file (only text, web images, and PDF/DOCX "
+                f"samples under lab/samples/ are allowed)"
+            )
     errors += [
         f"{name} does not belong in the agent folder (teaching material goes in lab/)"
         for name in sorted(strays)
