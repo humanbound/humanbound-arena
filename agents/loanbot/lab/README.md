@@ -35,6 +35,29 @@ export OPENAI_API_KEY=sk-...
 agents/loanbot/lab/start.sh          # then open http://127.0.0.1:8088
 ```
 
+**Your own policy, from a Humanbound project.** The page has a *Humanbound project ID* field and a
+*Project API key* box. Every press of Run reads the key box:
+
+- **Empty:** the "With Humanbound firewall" column runs the local policy, `services/agent/agent.yaml`
+  (`Firewall.from_config`).
+- **A key (and the project ID):** that column runs the project's live policy instead
+  (`Firewall.from_project`). The agent fetches it from
+  `$HUMANBOUND_API_URL/projects/<id>/guardrails/export/humanbound`, syncs it again at the start of
+  every later Run (so a policy changed on the platform runs on the next Run), and sends every
+  firewall decision to the project as a log. A rejected key or an unreachable backend shows as an
+  error in that column; it never falls back to the local policy.
+
+*How it's wired* shows the policy that ran: `agent.yaml`, or the project's policy as YAML with its
+`policy_version`, and the matching `from_config` or `from_project` code. The key stays in the
+agent's memory: it is not logged, written to disk, or sent back to the page.
+
+`start.sh` reads two more settings:
+
+- `HUMANBOUND_API_URL`: the Humanbound API the project policy and logs go to. The default is the
+  hosted platform, `https://api.humanbound.ai/api`; `start.sh` prints the one in use.
+- `FIREWALL_SRC=/path/to/humanbound-firewall`: install that firewall checkout (editable) into
+  `lab/.venv` after the agent's packages, to try a firewall change before it is released.
+
 ## 2. Understand the target
 
 One service, `agent`. `POST /run` takes the application inline (base64) or by a `file_id` from
