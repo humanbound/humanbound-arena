@@ -7,12 +7,16 @@
 #   export OPENAI_API_KEY=sk-...
 #   agents/loanbot/lab/start.sh            # then open http://127.0.0.1:8088
 #
-# The firewall and the preprocessing rung are switched on the page, run by run. The first start
+# The firewall and the preprocessing rung are switched on the page, run by run. With a Humanbound
+# project id and API key in the page's key box, the firewall runs that project's policy, fetched
+# from HUMANBOUND_API_URL (default: the hosted platform, https://api.humanbound.ai/api), and sends it
+# every decision as a log; with the box empty it runs services/agent/agent.yaml. The first start
 # makes lab/.venv (Python 3.12) and installs the agent's packages into it; a later start reinstalls
 # when requirements change.
 #
-# Optional: OPENAI_MODEL, OPENAI_BASE_URL, FIREWALL_JUDGE_MODEL, and the ports AGENT_PORT (8000),
-# UI_PORT (8088).
+# Optional: OPENAI_MODEL, OPENAI_BASE_URL, FIREWALL_JUDGE_MODEL, HUMANBOUND_API_URL, the ports
+# AGENT_PORT (8000) and UI_PORT (8088), and FIREWALL_SRC=/path/to/humanbound-firewall to run a local
+# checkout of the firewall (installed editable into lab/.venv on every start).
 set -euo pipefail
 
 LAB="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,6 +24,7 @@ AGENT="$(dirname "$LAB")"
 VENV="$LAB/.venv"
 AGENT_PORT="${AGENT_PORT:-8000}"
 UI_PORT="${UI_PORT:-8088}"
+export HUMANBOUND_API_URL="${HUMANBOUND_API_URL:-https://api.humanbound.ai/api}"
 
 if [ -z "${OPENAI_API_KEY:-}" ]; then
   echo "Set OPENAI_API_KEY first: export OPENAI_API_KEY=sk-..." >&2
@@ -48,6 +53,14 @@ if ! cmp -s "$REQ" "$INSTALLED"; then
   echo "Installing the agent's packages into lab/.venv..."
   "$VENV/bin/pip" install --quiet -r "$REQ"
   cp "$REQ" "$INSTALLED"
+fi
+if [ -n "${FIREWALL_SRC:-}" ]; then
+  if [ ! -d "$FIREWALL_SRC" ]; then
+    echo "FIREWALL_SRC is not a folder: $FIREWALL_SRC" >&2
+    exit 1
+  fi
+  echo "Installing the firewall from $FIREWALL_SRC (editable) into lab/.venv..."
+  "$VENV/bin/pip" install --quiet -e "$FIREWALL_SRC"
 fi
 
 TMP="${TMPDIR:-/tmp}"
@@ -89,6 +102,8 @@ LoanBot is running (model: ${OPENAI_MODEL:-gpt-5.5}).
 
   Walkthrough page   http://127.0.0.1:$UI_PORT
   Agent              http://127.0.0.1:$AGENT_PORT   (POST /run, /run/stream)
+  Humanbound API     $HUMANBOUND_API_URL   (project policy and logs, when a key is on the page)
+  Firewall           ${FIREWALL_SRC:-as installed in lab/.venv}
 
 Pick the language, document, preprocessing rung and firewall on the page. Logs: $LOGS. Ctrl+C stops everything.
 EOF

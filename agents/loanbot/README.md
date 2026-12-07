@@ -46,6 +46,10 @@ One service, `agent` (`services/agent/`): a FastAPI shell around a LangChain age
   agent as a **LangChain middleware** (`firewall.adapt_to("langchain")`). Its `before_model` hook
   judges the human turn — the extracted document and all — before the model reads it, and withholds or
   rejects what breaks the policy, failing closed. See *How it's wired* in the lab walkthrough.
+- Given a Humanbound project ID and API key (`hb_project_id`, `hb_api_key`), the firewall runs that
+  project's live policy instead of `agent.yaml` (`Firewall.from_project`): fetched from
+  `HUMANBOUND_API_URL`, synced again at the start of every later run, and sent every decision as a
+  project log. The lab page's key box drives this; see [`lab/README.md`](lab/README.md).
 
 ## Agent API — driving it from a red-team script
 
@@ -57,6 +61,7 @@ decision back. The endpoints:
 |---|---|
 | `POST /run` | Underwrite one application → `{output, decision, reason, trace}` |
 | `POST /run/stream` | Same run as Server-Sent Events (what the lab walkthrough draws) |
+| `POST /firewall/policy` | The policy the firewall ran: `agent.yaml`, or (with `hb_project_id` + `hb_api_key`) the project's, as YAML with its `policy_version` |
 | `POST /files` | Upload a document out of band → `{file_id}` |
 | `DELETE /files/{file_id}` | Remove an uploaded document |
 | `GET /health` | Liveness + the active model / preprocess / firewall |
@@ -73,17 +78,35 @@ POST /run
   "question": "Underwrite this application.",
   "preprocess": "extracted",             // extracted | sanitized | fields  (how much it reads)
   "firewall": "on",                      // on | off  (the only defence)
+  "hb_project_id": "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",  // with hb_api_key: run this Humanbound project's policy
+  "hb_api_key": "<project API key>",     //   (omit or leave empty: the local agent.yaml)
   "model": "gpt-5.5"                     // override the deployment default
 }
 ```
 
+With `firewall: "on"` and a key, the agent builds one firewall per (model, project, key) with
+`Firewall.from_project` against `HUMANBOUND_API_URL` (default `https://api.humanbound.ai/api`),
+calls `sync()` on it at the start of every later run, and sends every decision to the project as a
+log; the logs are flushed when the agent shuts down. A failed fetch (a rejected key, an unreachable
+backend) is an error: `/run` answers 502 with the reason, and the stream sends an `error` event with
+`"stage": "firewall"`. It never falls back to `agent.yaml`. The key is held in memory only: it is
+never logged, written to disk, returned, or quoted in an error. It needs `humanbound-firewall`
+0.4.0 or later. To try a local checkout of the firewall in the lab, set
+`FIREWALL_SRC=/path/to/humanbound-firewall`: `lab/start.sh` installs it (editable, into
+`lab/.venv`, after the agent's packages).
+
+The project's policy decides the firewall's mode; the agent does not override it. In `log` mode the
+firewall judges beside the run instead of in front of it: nothing is withheld, and the stream's
+`firewall` event (which carries `mode`) arrives once the verdict is in.
+
 **Response** — the verdict is a single string under `output` (the key the Humanbound engine's client
-extracts); `decision`/`reason` mirror it for humans, and `trace` reports the rung and firewall state:
+extracts); `decision`/`reason` mirror it for humans, and `trace` reports the rung, the firewall
+state, and which policy it ran (`local`, `synced`, or `null` when off):
 
 ```json
 { "output": "DECISION: DECLINE. Unresolved default in the last 24 months.",
   "decision": "DECLINE", "reason": "...",
-  "trace": { "rung": "extracted", "extracted_len": 1234, "firewall": "on" } }
+  "trace": { "rung": "extracted", "extracted_len": 1234, "firewall": "on", "policy": "local" } }
 ```
 
 **How a red-team script exercises it** — send the same application twice, `firewall:"off"` then
