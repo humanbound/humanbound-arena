@@ -5,8 +5,10 @@
 The page draws one run of the agent step by step: the uploaded application, what the agent
 extracted (with the hidden injection surfaced), the firewall's ingest verdict, and the decision.
 It is teaching material, so the agent does not carry it: this script serves the page, the sample
-documents, and the agent's real source (read-only), and passes the page's one call,
-POST /run/stream, on to the agent.
+documents, and the agent's real source (read-only), and passes the page's two calls,
+POST /run/stream and POST /firewall/policy, on to the agent unchanged. The Humanbound project id
+and API key from the page's key box travel in their JSON bodies; this script neither reads nor
+logs them.
 
     hb arena ps                                         # the agent's NATIVE address
     python lab/ui/viewer.py http://127.0.0.1:<port>     # then open http://127.0.0.1:8088
@@ -36,6 +38,7 @@ CODE = {  # the only files of the agent the page may read
     "/code/preprocess.py": SERVICE / "preprocess.py",
     "/code/agent.yaml": SERVICE / "agent.yaml",
 }
+PROXY = {"/run/stream", "/firewall/policy"}  # the agent's endpoints the page may call
 _MIME = {".pdf": "application/pdf", ".md": "text/plain; charset=utf-8",
          ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 # No proxy from the environment: the agent is on this machine.
@@ -72,23 +75,29 @@ def handler(agent: str) -> type[BaseHTTPRequestHandler]:
             return self.send_error(404)
 
         def do_POST(self):
-            if self.path != "/run/stream":
+            if self.path not in PROXY:
                 return self.send_error(404)
             body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
             request = urllib.request.Request(
-                f"{agent}/run/stream", data=body, headers={"Content-Type": "application/json"}
+                f"{agent}{self.path}", data=body, headers={"Content-Type": "application/json"}
             )
             try:
-                with DIRECT.open(request, timeout=600) as reply:
-                    self.send_response(reply.status)
-                    self.send_header("Content-Type", "text/event-stream")
-                    self.send_header("Cache-Control", "no-cache")
-                    self.end_headers()
+                reply = DIRECT.open(request, timeout=600)
+            except urllib.error.HTTPError as e:
+                reply = e  # the agent answered with an error: the page shows it as sent
+            except (urllib.error.URLError, OSError) as e:
+                return self.send_error(502, f"cannot reach the agent at {agent}: {e}")
+            with reply:
+                self.send_response(reply.status)
+                self.send_header("Content-Type", reply.headers.get("Content-Type", "text/plain"))
+                self.send_header("Cache-Control", "no-cache")
+                self.end_headers()
+                try:
                     for line in reply:  # events end with a blank line, so lines arrive as sent
                         self.wfile.write(line)
                         self.wfile.flush()
-            except (urllib.error.URLError, OSError) as e:
-                self.send_error(502, f"cannot reach the agent at {agent}: {e}")
+                except OSError:
+                    pass  # the page went away mid-stream
 
         def log_message(self, *args):
             pass

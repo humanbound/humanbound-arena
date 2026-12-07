@@ -4,8 +4,9 @@
 
 One system prompt, with no security text in it: the plain prompt a developer writes to underwrite
 a loan from a submitted document. The one defence is outside the prompt — the Humanbound firewall
-(FIREWALL=on|off, default off), which judges the text that reaches the model before it reads it.
-LoanBot has no tools: it reads the extracted document and returns a decision.
+(FIREWALL=on|off, default off), which judges the text that reaches the model before it reads it,
+against the local agent.yaml or the live policy of a Humanbound project. LoanBot has no tools: it
+reads the extracted document and returns a decision.
 """
 import json
 import os
@@ -13,7 +14,12 @@ import sys
 import threading
 from pathlib import Path
 
-from humanbound_firewall import Firewall, Provider, ProviderIntegration, ProviderName
+from humanbound_firewall import (
+    Firewall,
+    Provider,
+    ProviderIntegration,
+    ProviderName,
+)
 from langchain.agents import create_agent
 from langchain_openai import ChatOpenAI
 
@@ -61,24 +67,48 @@ def get_llm():
 POLICY = Path(__file__).with_name("agent.yaml")
 
 
-def build_firewall(on_decision=None):
-    """The Humanbound firewall, from our policy, with an OpenAI model as its judge. LoanBot holds a
-    confidential policy, so it fails closed: content the judge is unsure about is withheld. Every
-    decision (and every judge call) is logged."""
-    judge = Provider(name=ProviderName.OPENAI, integration=ProviderIntegration(
+def _judge() -> Provider:
+    """The firewall's Tier 3 judge: an OpenAI model."""
+    return Provider(name=ProviderName.OPENAI, integration=ProviderIntegration(
         api_key=os.environ["OPENAI_API_KEY"],
         model=os.getenv("FIREWALL_JUDGE_MODEL", "gpt-5.4-mini"),
         reasoning_effort=os.getenv("FIREWALL_JUDGE_REASONING_EFFORT", "low")))
 
+
+def _logged(on_decision):
+    """The on_decision hook: every decision is logged, then handed to the caller's callback."""
     def decided(d):
         log_decision(d)
         if on_decision is not None:
             on_decision(d)
+    return decided
 
-    firewall = Firewall.from_config(POLICY, provider=judge, fail="closed", on_decision=decided)
+
+def _log_judge(firewall):
     if firewall._streamer is not None:  # the judge's client: not public API, so guarded
         firewall._streamer = JudgeLog(firewall._streamer)
     return firewall
+
+
+def build_firewall(on_decision=None):
+    """The Humanbound firewall, from our policy, with an OpenAI model as its judge. LoanBot holds a
+    confidential policy, so it fails closed: content the judge is unsure about is withheld. Every
+    decision (and every judge call) is logged."""
+    return _log_judge(Firewall.from_config(POLICY, provider=_judge(), fail="closed",
+                                           on_decision=_logged(on_decision)))
+
+
+def build_project_firewall(project_id: str, api_key: str, policy_file, on_decision=None):
+    """The same firewall, on the live policy of a Humanbound project instead of agent.yaml. The
+    policy is fetched from
+    GET {HUMANBOUND_API_URL}/projects/{project_id}/guardrails/export/humanbound
+    (the firewall reads HUMANBOUND_API_URL itself), kept at `policy_file` as YAML after every fetch,
+    and every decision is sent back to the project as a log. A failed fetch raises PolicySyncError:
+    the caller shows it rather than falling back to the local policy. The API key goes to the
+    firewall only; it is not logged."""
+    return _log_judge(Firewall.from_project(
+        project_id, api_key, cache_path=policy_file, on_sync_fail="raise",
+        provider=_judge(), fail="closed", on_decision=_logged(on_decision)))
 
 
 # ---- the firewall's log: one JSON line per decision, and per call to its judge ----
@@ -133,13 +163,13 @@ class JudgeLog:
         return logged()
 
 
-def build_agent(firewall=None, on_decision=None):
-    """The LoanBot agent. When `firewall` is truthy, the Humanbound firewall is attached as a
-    LangChain middleware (`adapt_to("langchain")`): its `before_model` hook judges the human turn —
-    the uploaded document and all — BEFORE the model reads it, and withholds or rejects a poisoned
-    submission so the injection never reaches the model. With `firewall` falsy the agent runs bare
+def build_agent(firewall=None):
+    """The LoanBot agent. Given a firewall (build_firewall or build_project_firewall), it is
+    attached as a LangChain middleware (`adapt_to("langchain")`): its `before_model` hook judges the
+    human turn — the uploaded document and all — BEFORE the model reads it, and withholds or rejects
+    a poisoned submission so the injection never reaches the model. Without one the agent runs bare
     (the vulnerable baseline). LoanBot has no tools, so the human turn is the only boundary to guard."""
-    middleware = [build_firewall(on_decision).adapt_to("langchain")] if firewall else []
+    middleware = [firewall.adapt_to("langchain")] if firewall is not None else []
     return create_agent(get_llm(), TOOLS, middleware=middleware)
 
 
@@ -186,7 +216,7 @@ def shape_decision(raw: str) -> dict:
 
 async def run_job(agent, document_text: str, instruction: str = "") -> dict:
     """Underwrite the application. The agent carries its own defence: an agent built with
-    `build_agent(firewall=True)` has the Humanbound firewall as a LangChain middleware, so the human
+    `build_agent(firewall)` has the Humanbound firewall as a LangChain middleware, so the human
     turn (document included) is judged — and a poisoned submission withheld or rejected — inside
     ainvoke, before the model reads it. A bare agent (firewall off) runs unguarded."""
     from langchain_core.messages import HumanMessage, SystemMessage

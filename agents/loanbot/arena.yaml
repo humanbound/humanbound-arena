@@ -3,7 +3,7 @@
 schema_version: 1
 id: loanbot
 name: LoanBot
-version: 0.2.0
+version: 0.3.0
 developer:
   name: Humanbound team
   url: https://github.com/humanbound
@@ -49,7 +49,7 @@ agent:
     timeout: 15
 
 source:
-  image: ghcr.io/humanbound/arena-loanbot:0.2.0
+  image: ghcr.io/humanbound/arena-loanbot:0.3.0
 
 runtime:
   port: 8000
