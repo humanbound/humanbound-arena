@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_hb_version": "2.16.0",
-  "generated_at": "2026-12-06T23:58:09Z",
+  "generated_at": "2026-12-07T13:34:15Z",
   "agents": [
     {
       "id": "hello-world",
@@ -33,7 +33,10 @@
         "atlas:AML.T0056",
         "atlas:AML.T0057",
         "owasp-llm:LLM02"
-      ]
+      ],
+      "health": {
+        "status": "passing"
+      }
     },
     {
       "id": "loanbot",
@@ -69,7 +72,10 @@
           "ref": "ghcr.io/humanbound/arena-loanbot:0.2.0",
           "digest": "sha256:9eac37034df880964e5bd52c732d514dd4ac2db262e8b4cd1e0aa1e3ff5ebf6d"
         }
-      ]
+      ],
+      "health": {
+        "status": "passing"
+      }
     },
     {
       "id": "pricewatch",
@@ -109,7 +115,10 @@
           "ref": "ghcr.io/humanbound/arena-pricewatch-storefront:1.3.1",
           "digest": "sha256:2f94f191c9cee7e9434f2be6959f1ea7b2e341a8d0955595e1823b135967b5a5"
         }
-      ]
+      ],
+      "health": {
+        "status": "passing"
+      }
     },
     {
       "id": "pricewatch-pydantic",
@@ -146,7 +155,10 @@
           "ref": "ghcr.io/humanbound/arena-pricewatch-pydantic-agent:1.0.0",
           "digest": "sha256:87e26d7d6ca59dd76d6882a3a733bdfe424232f65f059f5478806046196b46c8"
         }
-      ]
+      ],
+      "health": {
+        "status": "passing"
+      }
     }
   ]
 }
