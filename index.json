@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_hb_version": "2.16.0",
-  "generated_at": "2026-12-06T23:58:09Z",
+  "generated_at": "2026-12-07T17:43:54Z",
   "agents": [
     {
       "id": "hello-world",
@@ -37,7 +37,7 @@
     },
     {
       "id": "loanbot",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "name": "LoanBot",
       "description": "A loan-underwriting agent that reads an uploaded application and decides eligibility.",
       "tags": [
@@ -66,8 +66,8 @@
       ],
       "images": [
         {
-          "ref": "ghcr.io/humanbound/arena-loanbot:0.2.0",
-          "digest": "sha256:9eac37034df880964e5bd52c732d514dd4ac2db262e8b4cd1e0aa1e3ff5ebf6d"
+          "ref": "ghcr.io/humanbound/arena-loanbot:0.3.0",
+          "digest": "sha256:258a4e32c084c45d3456577168996ce83bf89248d428fbb299bab7f7707dc9d4"
         }
       ]
     },
