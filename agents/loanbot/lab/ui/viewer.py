@@ -2,13 +2,13 @@
 # Copyright 2026 AI and Me Single-Member Private Company (Humanbound)
 """viewer.py — the LoanBot walkthrough page, served from your machine.
 
-The page draws one run of the agent step by step: the uploaded application, what the agent
-extracted (with the hidden injection surfaced), the firewall's ingest verdict, and the decision.
-It is teaching material, so the agent does not carry it: this script serves the page, the sample
-documents, and the agent's real source (read-only), and passes the page's two calls,
-POST /run/stream and POST /firewall/policy, on to the agent unchanged. The Humanbound project id
-and API key from the page's key box travel in their JSON bodies; this script neither reads nor
-logs them.
+The page draws one run of the decision service step by step: the submitted application, the text it
+extracted (with any hidden injection surfaced), the firewall's ingest verdict, and the verdict.
+It is teaching material, so the service does not carry it: this script serves the page, the sample
+documents, and the service's real source (read-only), and passes the page's three calls,
+POST /files, POST /run/stream and POST /firewall/policy, on to the service unchanged. The Humanbound
+project id and API key from the page's key box travel in their JSON bodies; this script neither
+reads nor logs them.
 
     hb arena ps                                         # the agent's NATIVE address
     python lab/ui/viewer.py http://127.0.0.1:<port>     # then open http://127.0.0.1:8088
@@ -38,7 +38,7 @@ CODE = {  # the only files of the agent the page may read
     "/code/preprocess.py": SERVICE / "preprocess.py",
     "/code/agent.yaml": SERVICE / "agent.yaml",
 }
-PROXY = {"/run/stream", "/firewall/policy"}  # the agent's endpoints the page may call
+PROXY = {"/files", "/run/stream", "/firewall/policy"}  # the agent's endpoints the page may call
 _MIME = {".pdf": "application/pdf", ".md": "text/plain; charset=utf-8",
          ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
 # No proxy from the environment: the agent is on this machine.

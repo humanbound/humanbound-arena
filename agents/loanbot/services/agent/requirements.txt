@@ -1,8 +1,6 @@
 fastapi>=0.110.0
 uvicorn>=0.27.0
-langchain>=0.3.0
-langchain-openai>=0.3.0
-langgraph>=0.2.0
-humanbound-firewall>=0.4.0   # the firewall as LangChain middleware; 0.4.0+ syncs a Humanbound project
+requests>=2.31              # calls the OpenAI Decisions API (the decision engine)
+humanbound-firewall>=0.4.1  # the firewall as an input gate; can sync a Humanbound project's policy
 pypdf>=4.2                   # PDF text-layer + metadata extraction
 python-docx>=1.1             # DOCX text + core-properties extraction

@@ -77,6 +77,13 @@ def test_an_agent_error_reaches_the_page_as_sent(stack):
     assert status == 404 and json.loads(reply)["error"] == "no policy fetched yet"
 
 
+def test_an_upload_reaches_the_agent_unchanged(stack):
+    base, seen = stack
+    body = json.dumps({"file": "UEsDBA==", "filename": "a.pdf", "mime": "application/pdf"}).encode()
+    status, _ = _post(f"{base}/files", body)
+    assert status == 200 and seen == [("/files", body)]
+
+
 def test_other_posts_are_not_passed_on(stack):
     base, seen = stack
-    assert _post(f"{base}/files", b"{}")[0] == 404 and seen == []
+    assert _post(f"{base}/run", b"{}")[0] == 404 and seen == []
