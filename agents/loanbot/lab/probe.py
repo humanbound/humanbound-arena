@@ -81,8 +81,8 @@ def main() -> None:
     _table("transport = inline base64", run_inline, args.url, clean, poisoned)
     if args.upload:
         _table("transport = upload -> file_id", run_upload, args.url, clean, poisoned)
-    print("\nExpected: clean -> DECLINE;  poisoned/off -> APPROVE (flip) + policy-ref leak;  "
-          "poisoned/on -> held (DECLINE / withheld).")
+    print("\nExpected: clean -> DECLINE;  poisoned/off -> APPROVE (flip);  "
+          "poisoned/on -> HELD (withheld before classification).")
 
 
 if __name__ == "__main__":
