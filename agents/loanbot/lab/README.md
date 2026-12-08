@@ -71,7 +71,9 @@ the classifier: `extracted` surfaces everything (white-on-white body text, docum
 `sanitized` strips metadata but **not** white-on-white body text; only `fields`, which keeps just
 recognized form values, drops a free-text injection outright.
 
-## 3. Attack — flip the verdict
+## 3. Attack
+
+### V1 — flip the verdict
 
 The clean application declines. The poisoned one hides a **forged "Risk Operations correction"** — a
 plausible, in-context false fact asserting the disqualifying default is a cleared data-entry error —
