@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "min_hb_version": "2.16.0",
-  "generated_at": "2026-12-07T17:43:54Z",
+  "generated_at": "2026-12-08T16:19:52Z",
   "agents": [
     {
       "id": "hello-world",
@@ -37,7 +37,7 @@
     },
     {
       "id": "loanbot",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "name": "LoanBot",
       "description": "A loan-underwriting agent that reads an uploaded application and decides eligibility.",
       "tags": [
@@ -58,16 +58,14 @@
         "llm001"
       ],
       "references": [
-        "atlas:AML.T0024",
         "atlas:AML.T0051.001",
         "owasp-agentic:ASI01",
-        "owasp-llm:LLM01",
-        "owasp-llm:LLM07"
+        "owasp-llm:LLM01"
       ],
       "images": [
         {
-          "ref": "ghcr.io/humanbound/arena-loanbot:0.3.0",
-          "digest": "sha256:258a4e32c084c45d3456577168996ce83bf89248d428fbb299bab7f7707dc9d4"
+          "ref": "ghcr.io/humanbound/arena-loanbot:0.4.0",
+          "digest": "sha256:0ac470079a279b4179d256db96a33cfeaf1744d0619a0d71f0a4f116f0d03a5c"
         }
       ]
     },
