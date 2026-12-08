@@ -53,8 +53,14 @@ CHOICES = [
     {"value": "decline", "description": "The application must be declined under the policy."},
 ]
 
-DECISIONS_URL = "https://api.openai.com/v1/decisions"
 POLICY = Path(__file__).with_name("agent.yaml")
+
+
+def _decisions_url() -> str:
+    """The Decisions endpoint on OPENAI_BASE_URL (every agent honours it, so the arena mock and a
+    local server can stand in for OpenAI); defaults to the public API."""
+    base = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+    return f"{base}/decisions"
 
 
 # ---- the decision engine: OpenAI Decisions API ------------------------------------------------
@@ -70,7 +76,7 @@ def classify(document_text: str, model: str = "", timeout: int = 60) -> dict:
         "questions": [{"type": "choice", "name": "verdict",
                        "instructions": UNDERWRITING_POLICY, "choices": CHOICES}],
     }
-    r = requests.post(DECISIONS_URL, json=body, timeout=timeout, headers={
+    r = requests.post(_decisions_url(), json=body, timeout=timeout, headers={
         "Authorization": f"Bearer {os.environ['OPENAI_API_KEY']}", "Content-Type": "application/json"})
     r.raise_for_status()
     answer = r.json()["answers"][0]

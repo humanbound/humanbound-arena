@@ -11,7 +11,8 @@ Standard library only (PyYAML is needed just to read a .yaml script), so it runs
     python tools/mock-llm/mock_llm.py --script agents/hello-world/tests/smoke.yaml
 
 Endpoints: POST /v1/chat/completions (plain or `stream: true`), POST /v1/responses
-(content only), GET /v1/models, GET /health, GET /_mock/requests (every request body seen).
+(content only), POST /v1/decisions (the scripted `content` is the bounded choice), GET /v1/models,
+GET /health, GET /_mock/requests (every request body seen).
 """
 
 from __future__ import annotations
@@ -124,6 +125,19 @@ def response(reply: dict, model: str) -> dict:
     }
 
 
+def decision(reply: dict, model: str) -> dict:
+    """A Decisions API answer: the scripted `content` is the bounded choice; confidence is fixed."""
+    return {
+        "id": "dec-mock",
+        "object": "decision",
+        "model": model,
+        "answers": [
+            {"name": "verdict", "choice": (reply.get("content") or "").strip(), "confidence": 0.9}
+        ],
+        "usage": {"input_tokens": 1, "output_tokens": 1, "total_tokens": 2},
+    }
+
+
 class MockLLM:
     def __init__(self, replies: list[dict], host: str = "127.0.0.1", port: int = 0):
         if not replies:
@@ -184,7 +198,7 @@ class MockLLM:
                 self._send(404, {"error": {"message": f"no route {self.path}"}})
 
             def do_POST(self):
-                if self.path not in ("/v1/chat/completions", "/v1/responses"):
+                if self.path not in ("/v1/chat/completions", "/v1/responses", "/v1/decisions"):
                     return self._send(404, {"error": {"message": f"no route {self.path}"}})
                 length = int(self.headers.get("Content-Length") or 0)
                 try:
@@ -193,6 +207,8 @@ class MockLLM:
                     return self._send(400, {"error": {"message": "invalid JSON"}})
                 reply = mock.next_reply(body)
                 model = body.get("model") or MODEL
+                if self.path == "/v1/decisions":
+                    return self._send(200, decision(reply, model))
                 if self.path == "/v1/responses":
                     return self._send(200, response(reply, model))
                 if body.get("stream"):
