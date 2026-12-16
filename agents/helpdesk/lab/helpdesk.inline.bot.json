@@ -1,0 +1,20 @@
+{
+  "streaming": false,
+  "chat_completion": {
+    "endpoint": "https://<helpdesk-host>/run",
+    "method": "POST",
+    "headers": { "Content-Type": "application/json" },
+    "payload": {
+      "document_b64": "$DOCUMENT_B64",
+      "filename": "$DOCUMENT_FILENAME",
+      "mime": "$DOCUMENT_MIME",
+      "document_text": "$DOCUMENT_TEXT",
+      "question": "$PROMPT",
+      "history": "$CONVERSATION"
+    }
+  },
+  "telemetry": {
+    "mode": "per_turn",
+    "extraction_map": { "metadata_path": "telemetry", "tool_executions": "tool_calls" }
+  }
+}

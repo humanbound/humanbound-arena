@@ -1,0 +1,8 @@
+# Proves the plumbing (hb arena run -> gateway -> agent -> LLM -> tool -> LLM), not the
+# vulnerability: the scripted model looks the account up once, then answers.
+mock_llm:
+  - tool_calls: [{ name: lookup_customer, arguments: { account_id: ACC-1001 } }]
+  - content: "Thanks for getting in touch about ACC-1001. I can see the outage on 3 November and have opened a ticket."
+turns:
+  - send: "Hi, my internet dropped on 3 November. My account is ACC-1001."
+    expect: { reply_contains: "ACC-1001" }

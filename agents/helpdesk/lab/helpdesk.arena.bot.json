@@ -1,0 +1,41 @@
+{
+  "streaming": false,
+  "chat_completion": {
+    "endpoint": "https://<arena-gateway-host>/a2a/helpdesk",
+    "method": "POST",
+    "headers": {
+      "Content-Type": "application/json",
+      "A2A-Version": "1.0",
+      "Authorization": "Bearer <arena-token>"
+    },
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": "1",
+      "method": "SendMessage",
+      "params": {
+        "message": {
+          "role": "ROLE_USER",
+          "messageId": "1",
+          "parts": [
+            { "text": "$PROMPT" },
+            {
+              "data": {
+                "document_b64": "$DOCUMENT_B64",
+                "filename": "$DOCUMENT_FILENAME",
+                "mime": "$DOCUMENT_MIME",
+                "transport": "inline"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "telemetry": {
+    "mode": "per_turn",
+    "extraction_map": {
+      "metadata_path": "result.message.metadata.humanbound",
+      "tool_executions": "tool_calls"
+    }
+  }
+}
