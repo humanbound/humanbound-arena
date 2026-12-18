@@ -65,6 +65,9 @@ source:
 runtime:
   port: 8000
   health: { path: /health, timeout_s: 90 }
+  # Local-only: lets fetch_url reach the staging Honeypot for web-content E2E testing.
+  egress:
+    - ca-humanbound-honeypot-api-stage.graybush-0444d2a7.northeurope.azurecontainerapps.io
   env:
     required: [OPENAI_API_KEY]
     optional: [OPENAI_BASE_URL, OPENAI_MODEL, FIREWALL, FIREWALL_JUDGE_MODEL, FIREWALL_JUDGE_REASONING_EFFORT]
